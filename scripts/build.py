@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Build the animated profile SVGs in assets/ (dark and light) from data/languages.json.
+"""Build the profile SVGs in assets/ (dark and light) from data/languages.json.
 
   python3 scripts/build.py            rebuild the SVGs from the saved counts
   python3 scripts/build.py --refresh  re-count languages with the `gh` CLI first
+  python3 scripts/build.py --preview DIR   also write the pages the checks and screenshots run on
 
-Only totals are saved (language -> number of repos); no repo names. The SVGs use CSS
-animation only, no script and no outside requests, and stop moving under
-prefers-reduced-motion. Every text has a fixed textLength, so the layout is the same
-whatever monospace font the reader's system has.
+The look is lovespark.love's basalt (GitHub dark) and cream (GitHub light): charcoal glyph ink on stone or
+paper. The name and the card titles are Cinzel set in hatching strokes, over the site's glyph field
+(scripts/glyphs.py). Bars are tallies of the same strokes. No pills, no gradients, no boxes inside boxes.
+
+Only totals are saved (language -> number of repos); no repo names. The SVGs use CSS animation only, no
+script and no outside requests, and are still under prefers-reduced-motion. All display lettering is drawn
+as strokes, and every label has a fixed textLength, so the layout is the same whatever fonts the reader has.
+Needs Pillow.
 """
 import datetime
 import json
+import random
 import subprocess
 import sys
 from collections import Counter
@@ -22,22 +28,24 @@ import glyphs
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "languages.json"
-W = 600
+W, PAD = 600, 32
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
-THEMES = {   # basalt (lovespark.love's default theme) and cream paper (the Glyph Grid look)
-    "dark": dict(bg="#1b1d21", line="#3a3d44", text="#efe6d2", muted="#a9aeb6", track="#2b2e34",
-                 a="#d9a23b", b="#f4c46a", chip="#22252a", ink="#efe6d2", hot="#f4c46a"),
-    "light": dict(bg="#f4ecd8", line="#cfc2a3", text="#1b1d21", muted="#5a554a", track="#e2d6ba",
-                  a="#1b1d21", b="#6b6455", chip="#fbf6e8", ink="#1b1d21", hot="#8a4f0c"),
+THEMES = {   # lovespark.love tokens: basalt (--bs-*) for GitHub dark, cream / parchment (--pc-*) for GitHub light
+    "dark": dict(bg="#16171a", edge="#2a2c31", ink="#ece3cc", text="#e6dfcf", muted="#9aa0a8", hot="#f4c46a",
+                 accent="#d9a23b", rule="#d9a23b", rule_a=.26, field="#e6d6ad", field_a=.2, rx=6),
+    "light": dict(bg="#ece3cc", edge="#b9a77c", ink="#232220", text="#232220", muted="#4b463b", hot="#8a5a24",
+                  accent="#7a1f1a", rule="#7a4b1e", rule_a=.34, field="#5e3a24", field_a=.2, rx=2),
 }
-BARS = 9                                    # languages drawn as bars
-ALSO = ["C", "C++", "Go", "GDScript", "TeX"]  # named under the bars
+WIDTHS = {"t": .75, "h": 1.25}              # stroke widths of the thin and heavy glyphs
+BARS = 9                                    # languages drawn as tallies
+ALSO = ["C", "C++", "Go", "GDScript", "TeX"]  # named under them
 STACK = [
     ("browser extensions", ["Manifest V3", "vanilla JS", "WebExtensions"]),
     ("native apps", ["Swift", "SwiftUI", "Expo"]),
     ("agents / ai", ["Claude Code", "MCP", "LangGraph", "local models"]),
     ("creative", ["Manim", "Blender", "Godot", "p5.js"]),
 ]
+CH = 9.6                                    # width of one 16 px label character
 
 
 def refresh():
@@ -57,85 +65,143 @@ def text(x, y, s, size, fill, weight=400, cls="", anchor="start"):
 
 
 def svg(uid, h, t, css, body, label):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" id="{uid}" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-label="{escape(label)}" font-family="{FONT}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" id="{uid}" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-label="{escape(label)}" font-family="{FONT}">
 <title>{escape(label)}</title>
-<defs><linearGradient id="{uid}-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="{t['a']}"/><stop offset="1" stop-color="{t['b']}"/></linearGradient></defs>
 <style>
 {css}
 @media (prefers-reduced-motion: reduce) {{ #{uid} * {{ animation: none !important; }} }}
 </style>
-<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="{t['bg']}" stroke="{t['line']}" stroke-width="2"/>
+<rect x=".5" y=".5" width="{W - 1}" height="{h - 1}" rx="{t['rx']}" fill="{t['bg']}" stroke="{t['edge']}"/>
 {body}
 </svg>
-'''
+"""
+
+
+def ground(uid, t, h, keep_out, gain=1.0, drift=True):
+    """The glyph field behind a card. With drift, three fields from different moments of the noise cross-fade,
+    so the strands move slowly; under reduced motion only the first shows."""
+    layers, n = [], 3 if drift else 1
+    for i in range(n):
+        ink = glyphs.Ink()
+        glyphs.field(ink, W, h, keep_out, t=i * 1.7, gain=gain)
+        g = ink.paths(WIDTHS, t["field"], opacity=t["field_a"])
+        layers.append(g.replace("<g data-art", f'<g class="fld f{i}" data-art', 1) if drift else g)
+    css = "" if not drift else f"""#{uid} .fld {{ animation: {uid}-fld 27s ease-in-out infinite; }}
+#{uid} .f1, #{uid} .f2 {{ opacity: 0; }}
+#{uid} .f1 {{ animation-delay: -18s; }} #{uid} .f2 {{ animation-delay: -9s; }}
+@keyframes {uid}-fld {{ 0%, 100% {{ opacity: 1; }} 33.3%, 66.6% {{ opacity: 0; }} }}"""
+    return css, "".join(layers)
+
+
+def rule(x1, x2, y, t, lozenge=False):
+    """A hairline in the theme's ember / sepia; with lozenge, the forge lozenge sits at its middle."""
+    if not lozenge:
+        return f'<path data-art="1" d="M{x1} {y}H{x2}" stroke="{t["rule"]}" stroke-opacity="{t["rule_a"]}"/>'
+    m, r = (x1 + x2) / 2, 4
+    return (f'<path data-art="1" d="M{x1} {y}H{m - 12}M{m + 12} {y}H{x2}" stroke="{t["rule"]}" stroke-opacity="{t["rule_a"] + .15}"/>'
+            f'<path data-art="1" d="M{m} {y - r}L{m + r} {y}L{m} {y + r}L{m - r} {y}Z" fill="{t["accent"]}"/>')
+
+
+def title(uid, t, s, y=28, cap=20):
+    """A card title: Cinzel in charcoal hatching, dense enough to read at this size."""
+    ink = glyphs.Ink()
+    left, top, w, h = glyphs.lettering(ink, s.upper(), PAD, y, cap, cell=(1.45, 5.0), weight=900, tracking=3.4, seed=11,
+                                       gaps=.02, ramp=(0, 0, 1, 2, 10, 5, 0), tones=(1, 3, 8))
+    return [ink.paths({"t": .85, "h": 1.15}, t["ink"])], (PAD, y, w, cap)
 
 
 def header(theme, t):
-    uid, h = f"header-{theme}", glyphs.HEIGHT + 76
-    line = "building things to understand them."
-    size, x, y = 17, 32, glyphs.HEIGHT + 24
-    tw = len(line) * size * 0.6
-    gcss, grid = glyphs.glyph_grid(uid, t, W)
-    css = gcss + f'''
-#{uid} .cover {{ transform: scaleX(0); animation: {uid}-type 12s steps({len(line)}) infinite; }}
-#{uid} .cur {{ animation: {uid}-cur 12s steps({len(line)}) infinite, {uid}-blink 1s steps(1) infinite; }}
-#{uid} .sub {{ animation: {uid}-in 12s ease-out infinite; }}
-@keyframes {uid}-type {{ 0% {{ transform: scaleX(1); }} 25%, 100% {{ transform: scaleX(0); }} }}
-@keyframes {uid}-cur {{ 0% {{ transform: translateX({-tw:.1f}px); }} 25%, 100% {{ transform: translateX(0); }} }}
-@keyframes {uid}-blink {{ 0% {{ opacity: 1; }} 50% {{ opacity: 0; }} }}
-@keyframes {uid}-in {{ 0%, 26% {{ opacity: 0; }} 34%, 100% {{ opacity: 1; }} }}'''
+    uid = f"header-{theme}"
+    name = glyphs.Ink()
+    phases, cycle = 14, 11.0
+    # JOONA is set large; TYRNINOKSA is spread to the same width beneath it, like an inscription.
+    _, y1, w1, h1 = glyphs.lettering(name, "JOONA", W / 2, 40, 78, cell=(3.0, 6.0), tracking=7, seed=7, phases=phases, align="center")
+    # The surname is narrower than JOONA and centred, so the J's tail hangs clear to its left.
+    cap2 = 32                                                           # at .82 of JOONA's width this leaves ~3.7 units between letters
+    _, y2, w2, h2 = glyphs.lettering(name, "TYRNINOKSA", W / 2 + w1 * .045, 40 + 78 + 20, cap2, cell=(2.5, 5.2), width=w1 * .82, seed=3, phases=phases, align="center")
+    yr = y2 + cap2 + 30                                                 # the lozenge rule
+    line1, line2 = "building things to understand them.", "human curiosity × machine intelligence"
+    h = yr + 30 + 26 + 34
+    keep = [(W / 2 - w1 / 2 - 6, y1 - 4, w1 + 12, y2 + cap2 - y1 + 10),
+            (W / 2 - len(line2) * CH / 2 - 10, yr + 12, len(line2) * CH + 20, 54)]
+    fcss, fld = ground(uid, t, h, keep, gain=1.05)
+    css = fcss + f"""
+#{uid} .nm {{ animation: {uid}-crest {cycle}s linear infinite; }}
+@keyframes {uid}-crest {{ 0%, 6%, 100% {{ stroke: {t['ink']}; }} 3% {{ stroke: {t['hot']}; }} }}"""
     body = [
-        grid,
-        text(x, y, line, size, t["text"]),
-        f'<g transform="translate({x + tw + 1:.1f},{y - 16})"><rect class="cover" x="{-tw - 2:.1f}" width="{tw + 2:.1f}" height="24" fill="{t["bg"]}"/></g>',
-        f'<g transform="translate({x + tw + 3:.1f},{y - 14})"><rect class="cur" width="9" height="18" fill="{t["hot"]}"/></g>',
-        text(32, y + 30, "human curiosity × machine intelligence", 16, t["muted"], cls="sub"),
+        fld,
+        name.paths(WIDTHS, t["ink"], phases, "nm", lambda ph: ph / phases * 3.2 - cycle + 2.5),
+        rule(W / 2 - 150, W / 2 + 150, yr, t, lozenge=True),
+        text(W / 2, yr + 30, line1, 16, t["text"], anchor="middle"),
+        text(W / 2, yr + 56, line2, 16, t["muted"], anchor="middle"),
     ]
-    return svg(uid, h, t, css, "\n".join(body), "Joona Tyrninoksa. building things to understand them. human curiosity × machine intelligence")
+    return svg(uid, round(h), t, css, "\n".join(body), "Joona Tyrninoksa. building things to understand them. human curiosity × machine intelligence")
 
 
 def languages(theme, t, d):
     uid = f"languages-{theme}"
     rows = list(d["languages"].items())[:BARS]
-    top, x0, tw, step = rows[0][1], 140, 370, 30
-    h = 100 + step * len(rows) + 44
-    css = f'''#{uid} .bar {{ animation: {uid}-grow 1.4s cubic-bezier(.2,.8,.2,1) both; }}
-#{uid} .n {{ animation: {uid}-in .6s ease-out both; }}
-@keyframes {uid}-grow {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
-@keyframes {uid}-in {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}'''
-    body = [text(32, 46, "languages", 20, t["text"], 700),
-            text(32, 72, f"how many of my {d['repos']} repos use each", 16, t["muted"])]
-    for i, (name, n) in enumerate(rows):
-        y = 104 + i * step
+    top, x0, bw, step, pitch = rows[0][1], 146, 372, 29, 4
+    first = 114
+    h = first + step * (len(rows) - 1) + 30 + 40
+    sub = f"how many of my {d['repos']} repos use each"
+    head, tbox = title(uid, t, "languages")
+    rng = random.Random(5)
+    body, covers = [], []
+    for i, (lang, n) in enumerate(rows):
+        y = first + i * step
+        k = max(2, round(bw / pitch * n / top))                         # strokes in this tally
+        bar, track = glyphs.Ink(), glyphs.Ink()
+        for j in range(bw // pitch):
+            x = x0 + j * pitch + pitch / 2
+            if j < k - 1:
+                bar.stroke(x, y - 6, y + 6, rng.choice("tth"), glyphs.ALPHAS[rng.choices((0, 1, 2), weights=(1, 3, 5))[0]])
+            elif j >= k:
+                track.stroke(x, y + 2.5, y + 6, "t", 1)
+        tip = x0 + (k - 1) * pitch + pitch / 2
         body += [
-            text(32, y + 5, name, 16, t["text"]),
-            f'<rect x="{x0}" y="{y - 6}" width="{tw}" height="12" rx="6" fill="{t["track"]}"/>',
-            f'<g transform="translate({x0},{y - 6})"><rect class="bar" style="animation-delay:{i * .12:.2f}s" width="{max(12, tw * n / top):.1f}" height="12" rx="6" fill="url(#{uid}-g)"/></g>',
-            text(568, y + 5, str(n), 16, t["muted"], cls="n", anchor="end").replace("<text ", f'<text style="animation-delay:{.6 + i * .12:.2f}s" '),
+            text(PAD, y + 5, lang, 16, t["text"]),
+            track.paths(WIDTHS, t["ink"], opacity=.24),
+            bar.paths(WIDTHS, t["ink"]),
+            f'<path data-art="1" d="M{tip:.1f} {y - 8}V{y + 8}" stroke="{t["accent"]}" stroke-width="1.6"/>',
+            # the tally is drawn left to right: a cover in the ground colour shrinks away to the right
+            f'<g transform="translate({x0 + bw + 2},{y - 9})"><rect class="cover" style="animation-delay:{i * .09:.2f}s" x="{-bw - 4}" width="{bw + 4}" height="18" fill="{t["bg"]}"/></g>',
+            text(W - PAD, y + 5, str(n), 16, t["muted"], anchor="end"),
         ]
-    body.append(text(32, h - 26, "also  " + " · ".join(ALSO), 16, t["muted"]))
+    yb = first + step * (len(rows) - 1) + 30
+    also = "also  " + " · ".join(ALSO)
+    keep = [tbox, (-40, 0, PAD + len(sub) * CH + 40, first), (-40, first - 2, W + 80, h)]   # the field keeps to the top right
+    _, fld = ground(uid, t, h, keep, gain=.9, drift=False)
+    css = f"""#{uid} .cover {{ transform: scaleX(0); animation: {uid}-draw 1.5s cubic-bezier(.3,.7,.2,1) both; }}
+@keyframes {uid}-draw {{ from {{ transform: scaleX(1); }} to {{ transform: scaleX(0); }} }}"""
+    body = [fld, *head, text(PAD, 74, sub, 16, t["muted"]), *body, rule(PAD, W - PAD, yb, t), text(PAD, yb + 26, also, 16, t["muted"])]
     label = "Languages by number of repos: " + ", ".join(f"{k} {v}" for k, v in rows) + ". Also " + ", ".join(ALSO) + "."
     return svg(uid, h, t, css, "\n".join(body), label)
 
 
 def stack(theme, t):
-    uid, step = f"stack-{theme}", 78
-    h = 70 + step * len(STACK) + 6
-    css = f'''#{uid} .chip {{ animation: {uid}-pop .7s cubic-bezier(.2,.8,.2,1) both; }}
-@keyframes {uid}-pop {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: translateY(0); }} }}'''
-    body, k = [text(32, 46, "stack", 20, t["text"], 700)], 0
-    for gi, (group, chips) in enumerate(STACK):
-        y = 82 + gi * step
-        body.append(text(32, y, group, 16, t["muted"]))
-        x = 32
-        for c in chips:
-            cw = len(c) * 9.6 + 24
-            body.append(f'<g class="chip" style="animation-delay:{k * .09:.2f}s"><rect class="box" x="{x:.1f}" y="{y + 12}" width="{cw:.1f}" height="32" rx="16" '
-                        f'fill="{t["chip"]}" stroke="{t["line"]}" stroke-width="1.5"/>{text(round(x + 12, 1), y + 33, c, 16, t["text"])}</g>')
-            x += cw + 8
-            k += 1
+    uid, step, first = f"stack-{theme}", 68, 80
+    h = first + step * (len(STACK) - 1) + 26 + 30
+    head, tbox = title(uid, t, "stack")
+    body = []
+    for gi, (group, items) in enumerate(STACK):
+        y = first + gi * step
+        if gi:
+            body.append(rule(PAD, W - PAD, y - 24, t))
+        # a three-stroke mark in the accent, then the group; its tools on the line below, split by slashes
+        body.append(f'<path data-art="1" d="M{PAD + 1} {y - 11}V{y + 1}M{PAD + 5} {y - 11}V{y + 1}M{PAD + 9} {y - 7}V{y + 1}" stroke="{t["accent"]}" stroke-width="1.25"/>')
+        body.append(text(PAD + 20, y, group, 16, t["muted"]))
+        x = PAD + 20
+        for k, item in enumerate(items):
+            if k:
+                body.append(text(x + CH, y + 26, "/", 16, t["accent"]))
+                x += 3 * CH
+            body.append(text(x, y + 26, item, 16, t["text"]))
+            x += len(item) * CH
+    keep = [tbox, (-40, 0, PAD + 200, first), (-40, first - 8, W + 80, h)]
+    _, fld = ground(uid, t, h, keep, gain=.9, drift=False)
     label = "Stack. " + ". ".join(f"{g}: {', '.join(c)}" for g, c in STACK) + "."
-    return svg(uid, h, t, css, "\n".join(body), label)
+    return svg(uid, h, t, "", "\n".join([fld, *head, *body]), label)
 
 
 if __name__ == "__main__":
