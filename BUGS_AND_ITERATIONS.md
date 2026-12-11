@@ -1,5 +1,13 @@
 # Bugs & Iterations
 
+## 2026-12-11: ITER: Languages card removed, Gemini added to Stack
+
+**Asked by Joona:** "remove this from my git but kee the stack", then "add gemini as well".
+**What:** the Languages card is gone from the README, with its SVGs, `data/languages.json` and the code that drew and counted it (`languages()`, `refresh()`, `--refresh`). Stack's agents / ai line is now Claude Code / Gemini / MCP / LangGraph / local models.
+**Verified:** `check_svg_diagrams.py` on the four SVGs inline: 0 problems. Screenshots read in dark at 878 px and light at 390 px; the longer agents line ends inside the rule.
+**RSI:** ~5 min -> none -> none, one-off edit.
+**Files:** README.md, scripts/build.py, assets/*.svg, data/languages.json (deleted)
+
 ## 2026-12-04: ITER: charcoal glyph cards (the lovespark.love basalt / cream look)
 
 **Asked by Joona:** "this is tacky let's change it to be sota and charcoal themed from our glyph grid work and themes".
