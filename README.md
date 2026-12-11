@@ -24,13 +24,8 @@ is the only metric that matters to me.
 *curiosity is the whole game*
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg">
-  <img src="assets/languages-light.svg" width="100%" alt="Languages by number of repos that use them. Python leads, then HTML, JavaScript, CSS, Shell, Swift, TypeScript, PowerShell and Rust.">
-</picture>
-
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
-  <img src="assets/stack-light.svg" width="100%" alt="Stack: browser extensions (Manifest V3, vanilla JS, WebExtensions), native apps (Swift, SwiftUI, Expo), agents and AI (Claude Code, MCP, LangGraph, local models), creative (Manim, Blender, Godot, p5.js).">
+  <img src="assets/stack-light.svg" width="100%" alt="Stack: browser extensions (Manifest V3, vanilla JS, WebExtensions), native apps (Swift, SwiftUI, Expo), agents and AI (Claude Code, Gemini, MCP, LangGraph, local models), creative (Manim, Blender, Godot, p5.js).">
 </picture>
 
 ♡ [LoveSpark](https://lovespark.love) is a passion project ♡

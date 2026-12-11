@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="stack-light" viewBox="0 0 600 340" width="600" height="340" role="img" aria-label="Stack. browser extensions: Manifest V3, vanilla JS, WebExtensions. native apps: Swift, SwiftUI, Expo. agents / ai: Claude Code, MCP, LangGraph, local models. creative: Manim, Blender, Godot, p5.js." font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
-<title>Stack. browser extensions: Manifest V3, vanilla JS, WebExtensions. native apps: Swift, SwiftUI, Expo. agents / ai: Claude Code, MCP, LangGraph, local models. creative: Manim, Blender, Godot, p5.js.</title>
+<svg xmlns="http://www.w3.org/2000/svg" id="stack-light" viewBox="0 0 600 340" width="600" height="340" role="img" aria-label="Stack. browser extensions: Manifest V3, vanilla JS, WebExtensions. native apps: Swift, SwiftUI, Expo. agents / ai: Claude Code, Gemini, MCP, LangGraph, local models. creative: Manim, Blender, Godot, p5.js." font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
+<title>Stack. browser extensions: Manifest V3, vanilla JS, WebExtensions. native apps: Swift, SwiftUI, Expo. agents / ai: Claude Code, Gemini, MCP, LangGraph, local models. creative: Manim, Blender, Godot, p5.js.</title>
 <style>
 
 @media (prefers-reduced-motion: reduce) { #stack-light * { animation: none !important; } }
@@ -27,11 +27,13 @@
 <text x="52" y="216" font-size="16" font-weight="400" fill="#4b463b" text-anchor="start" textLength="105.6" lengthAdjust="spacingAndGlyphs">agents / ai</text>
 <text x="52" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="105.6" lengthAdjust="spacingAndGlyphs">Claude Code</text>
 <text x="167.2" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
-<text x="186.39999999999998" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="28.8" lengthAdjust="spacingAndGlyphs">MCP</text>
-<text x="224.79999999999998" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
-<text x="244.0" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="86.4" lengthAdjust="spacingAndGlyphs">LangGraph</text>
-<text x="340.0" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
-<text x="359.2" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="115.2" lengthAdjust="spacingAndGlyphs">local models</text>
+<text x="186.39999999999998" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="57.6" lengthAdjust="spacingAndGlyphs">Gemini</text>
+<text x="253.59999999999997" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="272.79999999999995" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="28.8" lengthAdjust="spacingAndGlyphs">MCP</text>
+<text x="311.2" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="330.4" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="86.4" lengthAdjust="spacingAndGlyphs">LangGraph</text>
+<text x="426.4" y="242" font-size="16" font-weight="400" fill="#7a1f1a" text-anchor="start" textLength="9.6" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="445.59999999999997" y="242" font-size="16" font-weight="400" fill="#232220" text-anchor="start" textLength="115.2" lengthAdjust="spacingAndGlyphs">local models</text>
 <path data-art="1" d="M32 260H568" stroke="#7a4b1e" stroke-opacity="0.34"/>
 <path data-art="1" d="M33 273V285M37 273V285M41 277V285" stroke="#7a1f1a" stroke-width="1.25"/>
 <text x="52" y="284" font-size="16" font-weight="400" fill="#4b463b" text-anchor="start" textLength="76.8" lengthAdjust="spacingAndGlyphs">creative</text>

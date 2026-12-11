@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
-"""Build the profile SVGs in assets/ (dark and light) from data/languages.json.
+"""Build the profile SVGs in assets/ (dark and light): the header and the stack card.
 
-  python3 scripts/build.py            rebuild the SVGs from the saved counts
-  python3 scripts/build.py --refresh  re-count languages with the `gh` CLI first
+  python3 scripts/build.py            rebuild the SVGs
   python3 scripts/build.py --preview DIR   also write the pages the checks and screenshots run on
 
 The look is lovespark.love's basalt (GitHub dark) and cream (GitHub light): charcoal glyph ink on stone or
 paper. The name and the card titles are Cinzel set in hatching strokes, over the site's glyph field
-(scripts/glyphs.py). Bars are tallies of the same strokes. No pills, no gradients, no boxes inside boxes.
+(scripts/glyphs.py). No pills, no gradients, no boxes inside boxes.
 
-Only totals are saved (language -> number of repos); no repo names. The SVGs use CSS animation only, no
+The SVGs use CSS animation only, no
 script and no outside requests, and are still under prefers-reduced-motion. All display lettering is drawn
 as strokes, and every label has a fixed textLength, so the layout is the same whatever fonts the reader has.
 Needs Pillow.
 """
-import datetime
-import json
 import random
-import subprocess
 import sys
-from collections import Counter
 from html import escape
 from pathlib import Path
 from xml.etree import ElementTree
@@ -27,7 +22,6 @@ from xml.etree import ElementTree
 import glyphs
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data" / "languages.json"
 W, PAD = 600, 32
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 THEMES = {   # lovespark.love tokens: basalt (--bs-*) for GitHub dark, cream / parchment (--pc-*) for GitHub light
@@ -37,24 +31,13 @@ THEMES = {   # lovespark.love tokens: basalt (--bs-*) for GitHub dark, cream / p
                   accent="#7a1f1a", rule="#7a4b1e", rule_a=.34, field="#5e3a24", field_a=.2, rx=2),
 }
 WIDTHS = {"t": .75, "h": 1.25}              # stroke widths of the thin and heavy glyphs
-BARS = 9                                    # languages drawn as tallies
-ALSO = ["C", "C++", "Go", "GDScript", "TeX"]  # named under them
 STACK = [
     ("browser extensions", ["Manifest V3", "vanilla JS", "WebExtensions"]),
     ("native apps", ["Swift", "SwiftUI", "Expo"]),
-    ("agents / ai", ["Claude Code", "MCP", "LangGraph", "local models"]),
+    ("agents / ai", ["Claude Code", "Gemini", "MCP", "LangGraph", "local models"]),
     ("creative", ["Manim", "Blender", "Godot", "p5.js"]),
 ]
 CH = 9.6                                    # width of one 16 px label character
-
-
-def refresh():
-    out = subprocess.run(["gh", "repo", "list", "--limit", "1000", "--source", "--json", "languages"],
-                         check=True, capture_output=True, text=True).stdout
-    repos = json.loads(out)
-    n = Counter(l["node"]["name"] for r in repos for l in r["languages"])
-    DATA.write_text(json.dumps({"date": datetime.date.today().isoformat(), "repos": len(repos),
-                                "languages": dict(n.most_common())}, indent=1) + "\n")
 
 
 def text(x, y, s, size, fill, weight=400, cls="", anchor="start"):
@@ -138,47 +121,6 @@ def header(theme, t):
     return svg(uid, round(h), t, css, "\n".join(body), "Joona Tyrninoksa. building things to understand them. human curiosity × machine intelligence")
 
 
-def languages(theme, t, d):
-    uid = f"languages-{theme}"
-    rows = list(d["languages"].items())[:BARS]
-    top, x0, bw, step, pitch = rows[0][1], 146, 372, 29, 4
-    first = 114
-    h = first + step * (len(rows) - 1) + 30 + 40
-    sub = f"how many of my {d['repos']} repos use each"
-    head, tbox = title(uid, t, "languages")
-    rng = random.Random(5)
-    body, covers = [], []
-    for i, (lang, n) in enumerate(rows):
-        y = first + i * step
-        k = max(2, round(bw / pitch * n / top))                         # strokes in this tally
-        bar, track = glyphs.Ink(), glyphs.Ink()
-        for j in range(bw // pitch):
-            x = x0 + j * pitch + pitch / 2
-            if j < k - 1:
-                bar.stroke(x, y - 6, y + 6, rng.choice("tth"), glyphs.ALPHAS[rng.choices((0, 1, 2), weights=(1, 3, 5))[0]])
-            elif j >= k:
-                track.stroke(x, y + 2.5, y + 6, "t", 1)
-        tip = x0 + (k - 1) * pitch + pitch / 2
-        body += [
-            text(PAD, y + 5, lang, 16, t["text"]),
-            track.paths(WIDTHS, t["ink"], opacity=.24),
-            bar.paths(WIDTHS, t["ink"]),
-            f'<path data-art="1" d="M{tip:.1f} {y - 8}V{y + 8}" stroke="{t["accent"]}" stroke-width="1.6"/>',
-            # the tally is drawn left to right: a cover in the ground colour shrinks away to the right
-            f'<g transform="translate({x0 + bw + 2},{y - 9})"><rect class="cover" style="animation-delay:{i * .09:.2f}s" x="{-bw - 4}" width="{bw + 4}" height="18" fill="{t["bg"]}"/></g>',
-            text(W - PAD, y + 5, str(n), 16, t["muted"], anchor="end"),
-        ]
-    yb = first + step * (len(rows) - 1) + 30
-    also = "also  " + " · ".join(ALSO)
-    keep = [tbox, (-40, 0, PAD + len(sub) * CH + 40, first), (-40, first - 2, W + 80, h)]   # the field keeps to the top right
-    _, fld = ground(uid, t, h, keep, gain=.9, drift=False)
-    css = f"""#{uid} .cover {{ transform: scaleX(0); animation: {uid}-draw 1.5s cubic-bezier(.3,.7,.2,1) both; }}
-@keyframes {uid}-draw {{ from {{ transform: scaleX(1); }} to {{ transform: scaleX(0); }} }}"""
-    body = [fld, *head, text(PAD, 74, sub, 16, t["muted"]), *body, rule(PAD, W - PAD, yb, t), text(PAD, yb + 26, also, 16, t["muted"])]
-    label = "Languages by number of repos: " + ", ".join(f"{k} {v}" for k, v in rows) + ". Also " + ", ".join(ALSO) + "."
-    return svg(uid, h, t, css, "\n".join(body), label)
-
-
 def stack(theme, t):
     uid, step, first = f"stack-{theme}", 68, 80
     h = first + step * (len(STACK) - 1) + 26 + 30
@@ -205,14 +147,11 @@ def stack(theme, t):
 
 
 if __name__ == "__main__":
-    if "--refresh" in sys.argv:
-        refresh()
-    d = json.loads(DATA.read_text())
     for theme, t in THEMES.items():
-        for name, s in (("header", header(theme, t)), ("languages", languages(theme, t, d)), ("stack", stack(theme, t))):
+        for name, s in (("header", header(theme, t)), ("stack", stack(theme, t))):
             ElementTree.fromstring(s)   # GitHub shows the SVG as an image, which must be well-formed XML or it is a broken icon
             (ROOT / "assets" / f"{name}-{theme}.svg").write_text(s)
-    print("built", len(THEMES) * 3, "svgs from", DATA.name, d["date"], d["repos"], "repos")
+    print("built", len(THEMES) * 2, "svgs")
 
 
 def preview(out):
@@ -220,7 +159,7 @@ def preview(out):
     and readme-<theme>.html (the SVGs as images in a GitHub-width column, for screenshots)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    names = ("header", "languages", "stack")
+    names = ("header", "stack")
     page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><style>body{{margin:0;padding:16px;background:{bg}}}main{{max-width:846px;margin:auto}}svg,img{{display:block;width:100%;height:auto;margin:0 0 16px}}</style><main>{body}</main>"
     inline = "".join((ROOT / "assets" / f"{n}-{th}.svg").read_text() for th in THEMES for n in names)
     (out / "check.html").write_text(page.format(bg="#888", body=inline))
