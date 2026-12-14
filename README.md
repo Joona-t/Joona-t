@@ -25,7 +25,7 @@ is the only metric that matters to me.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
-  <img src="assets/stack-light.svg" width="100%" alt="Stack: browser extensions (Manifest V3, vanilla JS, WebExtensions), native apps (Swift, SwiftUI, Expo), agents and AI (Claude Code, Gemini, MCP, LangGraph, local models), creative (Manim, Blender, Godot, p5.js).">
+  <img src="assets/stack-light.svg" width="100%" alt="Stack. game development: Unreal Engine 5, Unity, Godot, C++, C#, GDScript, Lua. rendering &amp; creative tools: LoveSpark Ink Engine, HLSL, Three.js, WebGL, Blender, p5.js, Manim, FFmpeg, Pillow. agents &amp; AI: T3 Code, Codex, Claude Code, Gemini, MCP, LangGraph. machine learning &amp; local models: Python, PyTorch, NumPy, CUDA, MLX, Qwen, Ollama, vLLM. web: HTML, CSS, JavaScript, TypeScript, React, Vite, Tailwind CSS, Zustand. browser extensions: Manifest V3, vanilla JS, WebExtensions. desktop &amp; mobile: Swift, SwiftUI, Kotlin, React Native, Expo, Rust, Tauri, Electron. runtime &amp; data: Node.js, Bun, SQLite, Supabase. development &amp; testing: Git, GitHub Actions, GitHub Pages, PowerShell, uv, pnpm, pytest, Playwright.">
 </picture>
 
 ♡ [LoveSpark](https://lovespark.love) is a passion project ♡

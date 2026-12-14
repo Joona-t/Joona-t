@@ -32,10 +32,40 @@ THEMES = {   # lovespark.love tokens: basalt (--bs-*) for GitHub dark, cream / p
 }
 WIDTHS = {"t": .75, "h": 1.25}              # stroke widths of the thin and heavy glyphs
 STACK = [
-    ("browser extensions", ["Manifest V3", "vanilla JS", "WebExtensions"]),
-    ("native apps", ["Swift", "SwiftUI", "Expo"]),
-    ("agents / ai", ["Claude Code", "Gemini", "MCP", "LangGraph", "local models"]),
-    ("creative", ["Manim", "Blender", "Godot", "p5.js"]),
+    ("game development", [
+        "Unreal Engine 5 / Unity / Godot",
+        "C++ / C# / GDScript / Lua",
+    ]),
+    ("rendering & creative tools", [
+        "LoveSpark Ink Engine / HLSL / Three.js / WebGL",
+        "Blender / p5.js / Manim / FFmpeg / Pillow",
+    ]),
+    ("agents & AI", [
+        "T3 Code / Codex / Claude Code / Gemini",
+        "MCP / LangGraph",
+    ]),
+    ("machine learning & local models", [
+        "Python / PyTorch / NumPy / CUDA / MLX",
+        "Qwen / Ollama / vLLM",
+    ]),
+    ("web", [
+        "HTML / CSS / JavaScript / TypeScript",
+        "React / Vite / Tailwind CSS / Zustand",
+    ]),
+    ("browser extensions", [
+        "Manifest V3 / vanilla JS / WebExtensions",
+    ]),
+    ("desktop & mobile", [
+        "Swift / SwiftUI / Kotlin / React Native / Expo",
+        "Rust / Tauri / Electron",
+    ]),
+    ("runtime & data", [
+        "Node.js / Bun / SQLite / Supabase",
+    ]),
+    ("development & testing", [
+        "Git / GitHub Actions / GitHub Pages / PowerShell",
+        "uv / pnpm / pytest / Playwright",
+    ]),
 ]
 CH = 9.6                                    # width of one 16 px label character
 
@@ -122,27 +152,32 @@ def header(theme, t):
 
 
 def stack(theme, t):
-    uid, step, first = f"stack-{theme}", 68, 80
-    h = first + step * (len(STACK) - 1) + 26 + 30
+    uid, first = f"stack-{theme}", 80
+    y = first
     head, tbox = title(uid, t, "stack")
     body = []
-    for gi, (group, items) in enumerate(STACK):
-        y = first + gi * step
+    for gi, (group, lines) in enumerate(STACK):
         if gi:
             body.append(rule(PAD, W - PAD, y - 24, t))
         # a three-stroke mark in the accent, then the group; its tools on the line below, split by slashes
         body.append(f'<path data-art="1" d="M{PAD + 1} {y - 11}V{y + 1}M{PAD + 5} {y - 11}V{y + 1}M{PAD + 9} {y - 7}V{y + 1}" stroke="{t["accent"]}" stroke-width="1.25"/>')
         body.append(text(PAD + 20, y, group, 16, t["muted"]))
-        x = PAD + 20
-        for k, item in enumerate(items):
-            if k:
-                body.append(text(x + CH, y + 26, "/", 16, t["accent"]))
-                x += 3 * CH
-            body.append(text(x, y + 26, item, 16, t["text"]))
-            x += len(item) * CH
+        for line in lines:
+            if len(line) * CH > W - 2 * PAD - 20:
+                raise ValueError(f"Stack line too wide: {line}")
+            y += 26
+            x = PAD + 20
+            for k, item in enumerate(line.split(" / ")):
+                if k:
+                    body.append(text(round(x + CH, 1), y, "/", 16, t["accent"]))
+                    x += 3 * CH
+                body.append(text(round(x, 1), y, item, 16, t["text"]))
+                x += len(item) * CH
+        y += 42  # gap from the final tool line to the next heading
+    h = y - 42 + 30
     keep = [tbox, (-40, 0, PAD + 200, first), (-40, first - 8, W + 80, h)]
     _, fld = ground(uid, t, h, keep, gain=.9, drift=False)
-    label = "Stack. " + ". ".join(f"{g}: {', '.join(c)}" for g, c in STACK) + "."
+    label = "Stack. " + ". ".join(f"{g}: {', '.join(lines)}" for g, lines in STACK).replace(" / ", ", ") + "."
     return svg(uid, h, t, "", "\n".join([fld, *head, *body]), label)
 
 
