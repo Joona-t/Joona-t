@@ -41,7 +41,7 @@ STACK = [
         "Blender / p5.js / Manim / FFmpeg / Pillow",
     ]),
     ("agents & AI", [
-        "T3 Code / Codex / Claude Code / Gemini",
+        "T3 Code / Codex / Gemini",
         "MCP / LangGraph",
     ]),
     ("machine learning & local models", [
