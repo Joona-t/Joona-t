@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-30: ITER: Stack card removed
+
+**Asked by Joona:** "this takes up too much of the screen on my git. remove this 2nd page" (showing the tall 9-group Stack card).
+**What:** removed the Stack `<picture>` block from `README.md`, deleted `assets/stack-dark.svg` and `assets/stack-light.svg`, and removed `STACK`, `stack()`, and unused helpers from `scripts/build.py` so only the charcoal-glyph header card remains.
+**Verified:** rebuilt the two header SVGs with `scripts/build.py --preview` (identical XML, 0 diff on `header-*.svg`), ran SVG geometry checks across 1280/768/390 px (0 problems), and verified the live `Joona-t/Joona-t` README on GitHub.
+**Files:** README.md, scripts/build.py, assets/stack-dark.svg (deleted), assets/stack-light.svg (deleted)
+
 ## 2026-12-11: ITER: Languages card removed, Gemini added to Stack
 
 **Asked by Joona:** "remove this from my git but kee the stack", then "add gemini as well".
