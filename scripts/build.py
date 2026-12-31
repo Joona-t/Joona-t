@@ -32,9 +32,10 @@ WIDTHS = {"t": .75, "h": 1.25}              # stroke widths of the thin and heav
 CH = 9.6                                    # width of one 16 px label character
 
 
-def text(x, y, s, size, fill, weight=400, cls="", anchor="start"):
+def text(x, y, s, size, fill, weight=400, cls="", anchor="start", opacity=None):
     """A label whose width is fixed at 0.6 em per character."""
-    return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" '
+    op = f' fill-opacity="{opacity}"' if opacity is not None else ""
+    return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}"{op} text-anchor="{anchor}" '
             f'textLength="{len(s) * size * 0.6:.1f}" lengthAdjust="spacingAndGlyphs"'
             f'{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{escape(s)}</text>')
 
@@ -77,32 +78,60 @@ def rule(x1, x2, y, t, lozenge=False):
             f'<path data-art="1" d="M{m} {y - r}L{m + r} {y}L{m} {y + r}L{m - r} {y}Z" fill="{t["accent"]}"/>')
 
 
+BINARY_PLAINTEXT = "freedom with care"
+BINARY_BYTES = [format(ord(ch), "08b") for ch in BINARY_PLAINTEXT]
+assert "".join(chr(int(b, 2)) for b in BINARY_BYTES) == BINARY_PLAINTEXT
+BINARY_ROW1 = " ".join(BINARY_BYTES[:8])   # "freedom "
+BINARY_ROW2 = " ".join(BINARY_BYTES[8:])   # "with care"
+
+
 def header(theme, t):
     uid = f"header-{theme}"
     name = glyphs.Ink()
     phases, cycle = 14, 11.0
-    # JOONA is set large; TYRNINOKSA is spread to the same width beneath it, like an inscription.
-    _, y1, w1, h1 = glyphs.lettering(name, "JOONA", W / 2, 40, 78, cell=(3.0, 6.0), tracking=7, seed=7, phases=phases, align="center")
-    # The surname is narrower than JOONA and centred, so the J's tail hangs clear to its left.
-    cap2 = 32                                                           # at .82 of JOONA's width this leaves ~3.7 units between letters
-    _, y2, w2, h2 = glyphs.lettering(name, "TYRNINOKSA", W / 2 + w1 * .045, 40 + 78 + 20, cap2, cell=(2.5, 5.2), width=w1 * .82, seed=3, phases=phases, align="center")
+    # Two-line monumental Cinzel charcoal inscription: BEYOND A VEIL over A PATH IS FORGED.
+    cap1, cap2 = 36, 27
+    y1 = 44
+    _, y1, w1, _ = glyphs.lettering(
+        name, "BEYOND A VEIL", W / 2, y1, cap1,
+        cell=(2.4, 4.8), tracking=2.5, seed=7, phases=phases, gaps=.03,
+        align="center", ramp=(1, 2, 3, 5, 10, 9, 6), tones=(2, 5, 6),
+    )
+    y2 = y1 + cap1 + 22
+    _, y2, w2, _ = glyphs.lettering(
+        name, "A PATH IS FORGED", W / 2, y2, cap2,
+        cell=(2.1, 4.3), tracking=2.0, seed=3, phases=phases, gaps=.02,
+        align="center", ramp=(0, 1, 2, 5, 10, 9, 6), tones=(1, 4, 6),
+    )
     yr = y2 + cap2 + 30                                                 # the lozenge rule
     line1, line2 = "building things to understand them.", "human curiosity × machine intelligence"
-    h = yr + 30 + 26 + 34
-    keep = [(W / 2 - w1 / 2 - 6, y1 - 4, w1 + 12, y2 + cap2 - y1 + 10),
-            (W / 2 - len(line2) * CH / 2 - 10, yr + 12, len(line2) * CH + 20, 54)]
+    bin_size = 8.5
+    yb1, yb2 = yr + 82, yr + 95
+    h = yb2 + 26
+    inscr_w = max(w1, w2)
+    text_w = max(len(line2) * CH, len(BINARY_ROW2) * bin_size * 0.6)
+    keep = [
+        (W / 2 - inscr_w / 2 - 8, y1 - 6, inscr_w + 16, y2 + cap2 - y1 + 14),
+        (W / 2 - text_w / 2 - 12, yr + 12, text_w + 24, yb2 + 8 - (yr + 12)),
+    ]
     fcss, fld = ground(uid, t, h, keep, gain=1.05)
     css = fcss + f"""
 #{uid} .nm {{ animation: {uid}-crest {cycle}s linear infinite; }}
 @keyframes {uid}-crest {{ 0%, 6%, 100% {{ stroke: {t['ink']}; }} 3% {{ stroke: {t['hot']}; }} }}"""
+    bin_op = 0.58 if theme == "dark" else 0.62
     body = [
         fld,
         name.paths(WIDTHS, t["ink"], phases, "nm", lambda ph: ph / phases * 3.2 - cycle + 2.5),
         rule(W / 2 - 150, W / 2 + 150, yr, t, lozenge=True),
         text(W / 2, yr + 30, line1, 16, t["text"], anchor="middle"),
         text(W / 2, yr + 56, line2, 16, t["muted"], anchor="middle"),
+        text(W / 2, yb1, BINARY_ROW1, bin_size, t["muted"], anchor="middle", opacity=bin_op),
+        text(W / 2, yb2, BINARY_ROW2, bin_size, t["muted"], anchor="middle", opacity=bin_op),
     ]
-    return svg(uid, round(h), t, css, "\n".join(body), "Joona Tyrninoksa. building things to understand them. human curiosity × machine intelligence")
+    return svg(
+        uid, round(h), t, css, "\n".join(body),
+        "beyond a veil a path is forged. building things to understand them. human curiosity × machine intelligence",
+    )
 
 
 def preview(out):

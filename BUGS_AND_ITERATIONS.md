@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-31: ITER: Header inscription updated & binary message added
+
+**Asked by Joona:** "on my git change my name here to beyond a veil a path is forged, also leave an encodded message in binary 'freedom with care'".
+**What:** replaced the `JOONA` / `TYRNINOKSA` Cinzel charcoal inscription in `scripts/build.py` with `BEYOND A VEIL` (`cap=36`, `tr=2.5`, `w=459.6`) over `A PATH IS FORGED` (`cap=27`, `tr=2.0`, `w=418.0`), added the programmatically verified 17-byte ASCII binary encoding of `"freedom with care"` across two centered subtle monospace lines at the foot of both `header-dark.svg` and `header-light.svg` (plus a subtle copyable `<sub>` binary line in `README.md`), and updated `alt`, `<title>`, and `aria-label`.
+**Verified:** built both SVGs via `scripts/build.py --preview`, verified bit-for-bit binary decoding (`freedom with care`) on `header-dark.svg`, `header-light.svg`, and `README.md`, passed `check_svg_diagrams.py` geometry checks across `1280/768/390 px` (`0` problems), and visually inspected rendered Chromium screenshots in dark desktop (`878 px`), light desktop (`878 px`), and dark mobile (`390 px`).
+**Files:** scripts/build.py, assets/header-dark.svg, assets/header-light.svg, README.md, BUGS_AND_ITERATIONS.md
+
 ## 2026-12-30: ITER: Stack card removed
 
 **Asked by Joona:** "this takes up too much of the screen on my git. remove this 2nd page" (showing the tall 9-group Stack card).

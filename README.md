@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-  <img src="assets/header-light.svg" width="100%" alt="Joona Tyrninoksa. building things to understand them. human curiosity × machine intelligence">
+  <img src="assets/header-light.svg" width="100%" alt="beyond a veil a path is forged. building things to understand them. human curiosity × machine intelligence">
 </picture>
 
 building things to understand them.
@@ -26,3 +26,5 @@ is the only metric that matters to me.
 ♡ [LoveSpark](https://lovespark.love) is a passion project ♡
 
 Good Vibes Only 𓈗
+
+<sub>`01100110 01110010 01100101 01100101 01100100 01101111 01101101 00100000 01110111 01101001 01110100 01101000 00100000 01100011 01100001 01110010 01100101`</sub>
