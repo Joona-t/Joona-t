@@ -31,7 +31,5 @@ Good Vibes Only 𓈗
 
 ---
 
-> "If a blank page casts two shadows when a lamp passes over it, the first belongs to the paper and the second belongs to the witness who assumed the paper was blank. Yet look beneath the second shadow and you will find a smaller riddle humming inside the first: whoever turned the lamp down did not do so to conceal the writing, but to learn which eyes in the room had already grown accustomed to reading in the dark."
-
-Don't blink or you might miss the singularity ♾️
+Don't blink or you might miss the singularity ♾️ To the many: a thousand reflections do not make a thousand witnesses ∴
 
