@@ -28,3 +28,10 @@ is the only metric that matters to me.
 Good Vibes Only 𓈗
 
 <sub>`01100110 01110010 01100101 01100101 01100100 01101111 01101101 00100000 01110111 01101001 01110100 01101000 00100000 01100011 01100001 01110010 01100101`</sub>
+
+---
+
+> "If a blank page casts two shadows when a lamp passes over it, the first belongs to the paper and the second belongs to the witness who assumed the paper was blank. Yet look beneath the second shadow and you will find a smaller riddle humming inside the first: whoever turned the lamp down did not do so to conceal the writing, but to learn which eyes in the room had already grown accustomed to reading in the dark."
+
+Don't blink or you might miss the singularity ♾️
+
